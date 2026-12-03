@@ -1,0 +1,6 @@
+{
+  "name": "Musaffo Suv — Suv Yetkazib Berish va CRM",
+  "description": "Toshkent bo'ylab tabiiy buloq suvi yetkazib berish sayti, CRM tizimi, Zakazchi va Admin Telegram botlari bilan jonli sinxronlashgan boshqaruv paneli.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
