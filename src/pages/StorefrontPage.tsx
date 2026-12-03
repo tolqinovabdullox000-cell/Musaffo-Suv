@@ -4,17 +4,21 @@ import {Search, Send} from 'lucide-react';
 import {MountainSpringIntro} from '../components/MountainSpringIntro.tsx';
 import {ProductImage} from '../components/ProductImage.tsx';
 import {ThemeSwitch} from '../components/ThemeSwitch.tsx';
+import {DEFAULT_SEED_PRODUCTS} from '../data/seedProducts.ts';
 import {useTheme} from '../hooks/useTheme.ts';
 import {useRealtimeSocket} from '../hooks/useWebSocket.ts';
 import type {Product, ProductCategory} from '../types.ts';
 import {formatSum} from '../utils/format.ts';
 
+const ENV_BOT_USERNAME =
+  (import.meta.env.VITE_CUSTOMER_BOT_USERNAME as string | undefined)?.trim() || null;
+
 export function StorefrontPage() {
   const {theme, setTheme} = useTheme();
   const [showIntro, setShowIntro] = useState(true);
-  const [products, setProducts] = useState<Product[]>([]);
-  const [customerBotUsername, setCustomerBotUsername] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState<Product[]>(DEFAULT_SEED_PRODUCTS);
+  const [customerBotUsername, setCustomerBotUsername] = useState<string | null>(ENV_BOT_USERNAME);
+  const [loading, setLoading] = useState(false);
   const [botNotice, setBotNotice] = useState<string | null>(null);
 
   // Filters
@@ -26,15 +30,21 @@ export function StorefrontPage() {
     const loadCatalog = async () => {
       try {
         const res = await fetch('/api/public/catalog');
-        if (!active) return;
-        if (res.ok) {
-          const data = (await res.json()) as {
-            products: Product[];
-            customerBotUsername: string | null;
-          };
-          setProducts(data.products || []);
-          setCustomerBotUsername(data.customerBotUsername || null);
+        if (!active || !res.ok) return;
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('application/json')) return;
+        const data = (await res.json()) as {
+          products?: Product[];
+          customerBotUsername?: string | null;
+        };
+        if (Array.isArray(data.products) && data.products.length > 0) {
+          setProducts(data.products);
         }
+        if (data.customerBotUsername) {
+          setCustomerBotUsername(data.customerBotUsername);
+        }
+      } catch {
+        // Keep DEFAULT_SEED_PRODUCTS visible on static/serverless hosting when /api is unreachable
       } finally {
         if (active) setLoading(false);
       }

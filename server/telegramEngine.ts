@@ -1519,6 +1519,12 @@ async function runPollLoop(
     saveDb();
   }
 
+  if (process.env.VERCEL) {
+    state.mode = 'webhook';
+    wsHub.broadcastBotStatus(getBotStatus());
+    return;
+  }
+
   await callTelegram(token, 'deleteWebhook', {drop_pending_updates: false});
   wsHub.broadcastBotStatus(getBotStatus());
 

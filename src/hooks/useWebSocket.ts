@@ -11,6 +11,8 @@ export function useRealtimeSocket(
     let ws: WebSocket | null = null;
     let reconnectTimer: number | null = null;
     let stopped = false;
+    let openedOnce = false;
+    let failedAttempts = 0;
 
     const connect = () => {
       if (stopped) return;
@@ -19,6 +21,8 @@ export function useRealtimeSocket(
       ws = new WebSocket(url);
 
       ws.onopen = () => {
+        openedOnce = true;
+        failedAttempts = 0;
         if (adminToken && ws?.readyState === WebSocket.OPEN) {
           ws.send(JSON.stringify({type: 'auth', token: adminToken}));
         }
@@ -34,9 +38,14 @@ export function useRealtimeSocket(
       };
 
       ws.onclose = () => {
-        if (!stopped) {
-          reconnectTimer = window.setTimeout(connect, 2500);
+        if (stopped) return;
+        if (!openedOnce) {
+          failedAttempts += 1;
+          if (failedAttempts >= 2) {
+            return;
+          }
         }
+        reconnectTimer = window.setTimeout(connect, 2500);
       };
 
       ws.onerror = () => {

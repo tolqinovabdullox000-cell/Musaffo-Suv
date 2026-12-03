@@ -1,6 +1,8 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import {DEFAULT_SEED_PRODUCTS} from '../src/data/seedProducts.ts';
 import type {
   AdminStats,
   BotLogEntry,
@@ -40,7 +42,10 @@ export interface DatabaseSchema {
   telegramUsernameMap: Record<string, string>;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const DATA_DIR = IS_SERVERLESS
+  ? path.resolve(os.tmpdir(), 'musaffo-data')
+  : path.resolve(process.cwd(), 'data');
 const DB_PATH = path.resolve(DATA_DIR, 'musaffo-db.json');
 
 export const DEFAULT_CARD_NUMBER = '8600 0609 4412 8890';
@@ -81,231 +86,10 @@ export function formatPhoneDisplay(phone: string): string {
 }
 
 export function createSeedProducts(): Product[] {
-  return [
-    {
-      id: 'prod-combo-19l-5l',
-      name: 'Oila Dueti: 2 × 19L + 2 × 5L Suv',
-      subtitle: '48 Litr · 20% chegirma bilan',
-      description:
-        'Uy uchun 2 ta 19L buloq suvi va yo‘lga yoki oshxonaga 2 ta 5L idish — birga olsangiz 14 000 so‘m tejaysiz.',
-      volume: '2×19L + 2×5L',
-      price: 54000,
-      oldPrice: 68000,
-      savingsText: '20% chegirma · 14 000 so‘m tejam',
-      bundleIncludes: ['2 × 19L Tog‘ buloq suvi', '2 × 5L Oila suvi', 'Bepul yetkazish'],
-      visualVariant: 'combo-19l-5l',
-      stockQuantity: 45,
-      category: 'combo',
-      imageUrl: '/src/assets/images/musaffo_bottle_19l_1796297294085.jpg',
-      inStock: true,
-      featured: true,
-      sortOrder: 1,
-    },
-    {
-      id: 'prod-combo-start-pump',
-      name: 'Start To‘plam: 2 × 19L + Elektr Pompa',
-      subtitle: 'Yangi mijozlar uchun · Type-C USB pompa',
-      description:
-        'Birinchi marta buyurtma berayotganlar uchun tayyor to‘plam: 2 ta 19L toza buloq suvi va zamonaviy USB elektr pompa.',
-      volume: '2×19L + USB Pompa',
-      price: 129000,
-      oldPrice: 159000,
-      savingsText: '30 000 so‘m chegirma · Eng ommabop',
-      bundleIncludes: ['2 × 19L Tog‘ buloq suvi', '1 × USB Elektr pompa', 'Bepul o‘rnatish'],
-      visualVariant: 'combo-19l-pump',
-      stockQuantity: 32,
-      category: 'combo',
-      imageUrl: '/src/assets/images/musaffo_pump_kit_1796297297903.jpg',
-      inStock: true,
-      featured: true,
-      sortOrder: 2,
-    },
-    {
-      id: 'prod-combo-3plus1',
-      name: 'Baraka Aksiyasi: 3 × 19L + 5L Sovg‘a',
-      subtitle: '62 Litr · 5L suv bepul qo‘shiladi',
-      description:
-        'Katta oilalar va doimiy mijozlar uchun eng foydali taklif: 3 ta 19L suv narxiga qo‘shimcha 5L idish sovg‘a sifatida beriladi.',
-      volume: '3×19L + 5L Bonus',
-      price: 66000,
-      oldPrice: 76000,
-      savingsText: '5L suv sovg‘aga · 10 000 so‘m tejam',
-      bundleIncludes: ['3 × 19L Tog‘ buloq suvi', '1 × 5L Bonus suv', '45 daqiqada yetkazish'],
-      visualVariant: 'combo-3plus1',
-      stockQuantity: 58,
-      category: 'combo',
-      imageUrl: '/src/assets/images/musaffo_mineral_19l_1796297295407.jpg',
-      inStock: true,
-      featured: true,
-      sortOrder: 3,
-    },
-    {
-      id: 'prod-combo-office',
-      name: 'Ofis To‘plami: Alpine Kuler + 4 × 19L',
-      subtitle: 'Tayyor ofis yechimi · 148 000 so‘m chegirma',
-      description:
-        'Jamoangiz uchun issiq/sovuq suv kuleri va 4 ta 19 litrli buloq suvi. Toshkent bo‘ylab bepul o‘rnatib berish xizmati bilan.',
-      volume: 'Kuler + 4×19L',
-      price: 1790000,
-      oldPrice: 1938000,
-      savingsText: '148 000 so‘m chegirma · Bepul o‘rnatish',
-      bundleIncludes: ['1 × Alpine Pro Kuler', '4 × 19L Mineral suv', 'Bepul o‘rnatish va servis'],
-      visualVariant: 'combo-office',
-      stockQuantity: 10,
-      category: 'combo',
-      imageUrl: '/src/assets/images/musaffo_cooler_pro_1796297297165.jpg',
-      inStock: true,
-      featured: true,
-      sortOrder: 4,
-    },
-    {
-      id: 'prod-19l-buloq',
-      name: 'Musaffo 19L Buloq Suvi',
-      subtitle: 'Tabiiy tog‘ buloq suvi · pH 7.4',
-      description:
-        'Chotqol tog‘ yonbag‘irlaridan olingan, 7 bosqichli ozon va UV filtratsiyadan o‘tgan yumshoq ichimlik suvi. Kundalik iste’mol uchun.',
-      volume: '19 Litr',
-      price: 22000,
-      stockQuantity: 148,
-      category: '19l',
-      imageUrl: '/src/assets/images/musaffo_bottle_19l_1796297294085.jpg',
-      inStock: true,
-      featured: true,
-      sortOrder: 5,
-    },
-    {
-      id: 'prod-19l-mineral',
-      name: 'Musaffo 19L Mineral Balans',
-      subtitle: 'Kalsiy va magniyga boy · pH 7.8',
-      description:
-        'Sportchilar, ofis xodimlari va faol hayot tarzi uchun tabiiy minerallar bilan boyitilgan premium buloq suvi.',
-      volume: '19 Litr',
-      price: 26000,
-      stockQuantity: 92,
-      category: '19l',
-      imageUrl: '/src/assets/images/musaffo_mineral_19l_1796297295407.jpg',
-      inStock: true,
-      featured: true,
-      sortOrder: 6,
-    },
-    {
-      id: 'prod-19l-soft',
-      name: 'Choy & Qahva Uchun Yumshoq 19L',
-      subtitle: 'Past minerallik · Cho‘kma qoldirmaydi',
-      description:
-        'Choynak va kofe mashinalari uchun maxsus yumshatilgan suv. Choy va qahvaning haqiqiy ta’mini ochib beradi.',
-      volume: '19 Litr',
-      price: 28000,
-      savingsText: 'Kofemashina va choy uchun ideal',
-      visualVariant: 'bottle-soft-19l',
-      stockQuantity: 65,
-      category: '19l',
-      imageUrl: '/src/assets/images/musaffo_bottle_19l_1796297294085.jpg',
-      inStock: true,
-      featured: false,
-      sortOrder: 7,
-    },
-    {
-      id: 'prod-5l-pack',
-      name: 'Oila To‘plami 5L × 4',
-      subtitle: 'Qulay tutqichli 4 dona idish · 20 Litr',
-      description:
-        'Safar, piknik va kichik xonadonlar uchun qulay qadoqlangan 5 litrli toza ichimlik suvi to‘plami.',
-      volume: '4 × 5 Litr',
-      price: 34000,
-      stockQuantity: 64,
-      category: 'pack',
-      imageUrl: '/src/assets/images/musaffo_pack_5l_1796297295314.jpg',
-      inStock: true,
-      featured: true,
-      sortOrder: 8,
-    },
-    {
-      id: 'prod-10l-family',
-      name: 'Ixcham Buloq Suvi 10L × 2',
-      subtitle: 'Ko‘tarishga yengil · 20 Litr to‘plam',
-      description:
-        '19 litrli idish og‘irlik qiladigan xonadonlar uchun qulay tutqichli ikkita 10 litrli shaffof idish to‘plami.',
-      volume: '2 × 10 Litr',
-      price: 30000,
-      oldPrice: 36000,
-      savingsText: '17% chegirma · Yengil va ixcham',
-      visualVariant: 'pack-10l',
-      stockQuantity: 52,
-      category: 'pack',
-      imageUrl: '',
-      inStock: true,
-      featured: false,
-      sortOrder: 9,
-    },
-    {
-      id: 'prod-sport-pack',
-      name: 'Sport & Yo‘l To‘plami (0.5L × 12 + 1.5L × 6)',
-      subtitle: '15 Litr · Mashina va mashg‘ulotlar uchun',
-      description:
-        'Har kuni o‘zingiz bilan olib yurish uchun 12 ta 0.5L sport qopqoqli va 6 ta 1.5L oilaviy gazsiz suvlar.',
-      volume: '18 dona idish',
-      price: 38000,
-      oldPrice: 46000,
-      savingsText: '17% chegirma · Yo‘l va sportga qulay',
-      bundleIncludes: ['12 × 0.5L Gazsiz suv', '6 × 1.5L Gazsiz suv'],
-      visualVariant: 'pack-sport',
-      stockQuantity: 74,
-      category: 'pack',
-      imageUrl: '',
-      inStock: true,
-      featured: false,
-      sortOrder: 10,
-    },
-    {
-      id: 'prod-cooler-pro',
-      name: 'Alpine Pro Kuler (Issiq / Sovuq)',
-      subtitle: 'Zanglamas po‘lat bak · Bolalar himoyasi',
-      description:
-        'Ofis va xonadonlar uchun zamonaviy kuler. 92°C gacha isitish va 6°C gacha sovitish tizimi, shovqinsiz kompressor.',
-      volume: 'Polga qo‘yiladigan',
-      price: 1850000,
-      stockQuantity: 11,
-      category: 'equipment',
-      imageUrl: '/src/assets/images/musaffo_cooler_pro_1796297297165.jpg',
-      inStock: true,
-      featured: false,
-      sortOrder: 11,
-    },
-    {
-      id: 'prod-usb-pump',
-      name: 'USB Elektr Suv Pompasi',
-      subtitle: 'Bir bosishda quyish · Type-C quvvatlash',
-      description:
-        '19 litrli barcha standart butilkalarga mos tushadigan jim va qulay elektr pompa. Bir zaryadda 40 tagacha butilka.',
-      volume: 'Universal 19L',
-      price: 115000,
-      oldPrice: 135000,
-      savingsText: '15% chegirma · Type-C kabel bilan',
-      stockQuantity: 35,
-      category: 'equipment',
-      imageUrl: '/src/assets/images/musaffo_pump_kit_1796297297903.jpg',
-      inStock: true,
-      featured: false,
-      sortOrder: 12,
-    },
-    {
-      id: 'prod-mech-pump',
-      name: 'Mexanik Suv Pompasi',
-      subtitle: 'Elektrsiz ishonchli mexanizm',
-      description:
-        'Mustahkam oziq-ovqat plastikidan tayyorlangan klassik mexanik pompa. O‘rnatish oson, parvarishlash qulay.',
-      volume: 'Universal 19L',
-      price: 45000,
-      visualVariant: 'mech-pump',
-      stockQuantity: 28,
-      category: 'equipment',
-      imageUrl: '',
-      inStock: true,
-      featured: false,
-      sortOrder: 13,
-    },
-  ];
+  return DEFAULT_SEED_PRODUCTS.map((product) => ({
+    ...product,
+    bundleIncludes: product.bundleIncludes ? [...product.bundleIncludes] : undefined,
+  }));
 }
 
 export function createSeedCouriers(): Courier[] {
@@ -1034,10 +818,14 @@ export function loadDb(): DatabaseSchema {
 
 export function saveDb(): void {
   if (!db) return;
-  ensureDir();
-  const tmpPath = `${DB_PATH}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(db, null, 2), 'utf8');
-  fs.renameSync(tmpPath, DB_PATH);
+  try {
+    ensureDir();
+    const tmpPath = `${DB_PATH}.tmp`;
+    fs.writeFileSync(tmpPath, JSON.stringify(db, null, 2), 'utf8');
+    fs.renameSync(tmpPath, DB_PATH);
+  } catch (err) {
+    console.warn('[saveDb warning]', err instanceof Error ? err.message : err);
+  }
 }
 
 export function toPublicOrderSummary(order: Order): PublicOrderSummary {
